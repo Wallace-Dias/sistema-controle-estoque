@@ -2,8 +2,12 @@
 import os
 from decimal import Decimal, InvalidOperation
 
-from flask import Flask, render_template, request, redirect, url_for, flash
-from models import db, Produto
+from flask import (
+    Flask, render_template, request,
+    redirect, url_for, flash
+)
+
+from models import db, Produto, Movimentacao
 
 app = Flask(__name__)
 
@@ -12,9 +16,9 @@ app.config["SECRET_KEY"] = os.environ.get(
 )
 
 app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get(
-    "DATABASE_URL",
-    "sqlite:///estoque.db"
+    "DATABASE_URL", "sqlite:///estoque.db"
 )
+
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 db.init_app(app)
@@ -40,13 +44,13 @@ def produtos():
             estoque_minimo = int(request.form.get("estoque_minimo", ""))
 
             if not nome or not categoria:
-                raise ValueError("Preencha o nome e a categoria.")
+                raise ValueError()
 
             if not preco.is_finite() or preco < 0:
-                raise ValueError("O preço deve ser válido e não negativo.")
+                raise ValueError()
 
             if quantidade < 0 or estoque_minimo < 0:
-                raise ValueError("As quantidades não podem ser negativas.")
+                raise ValueError()
 
             novo_produto = Produto(
                 nome=nome,
@@ -63,6 +67,7 @@ def produtos():
             return redirect(url_for("produtos"))
 
         except (ValueError, InvalidOperation):
+            db.session.rollback()
             flash("Verifique os dados informados.", "error")
 
     lista_produtos = Produto.query.filter_by(ativo=True).all()
@@ -70,6 +75,67 @@ def produtos():
     return render_template(
         "index.html",
         produtos=lista_produtos
+    )
+
+
+@app.route("/movimentacoes", methods=["GET", "POST"])
+def movimentacoes():
+    if request.method == "POST":
+        try:
+            id_produto = int(request.form.get("id_produto", ""))
+            quantidade = int(request.form.get("quantidade", ""))
+            tipo = request.form.get("tipo", "").strip().lower()
+
+            if quantidade <= 0:
+                raise ValueError()
+
+            if tipo not in ("entrada", "saida"):
+                raise ValueError()
+
+            produto = db.session.get(Produto, id_produto)
+
+            if produto is None or not produto.ativo:
+                raise ValueError()
+
+            if tipo == "saida" and quantidade > produto.quantidade_atual:
+                raise ValueError()
+
+            if tipo == "entrada":
+                produto.quantidade_atual += quantidade
+            else:
+                produto.quantidade_atual -= quantidade
+
+            nova_movimentacao = Movimentacao(
+                id_produto=id_produto,
+                tipo=tipo,
+                quantidade=quantidade
+            )
+
+            db.session.add(nova_movimentacao)
+            db.session.commit()
+
+            flash("Movimentação registrada com sucesso!", "success")
+            return redirect(url_for("movimentacoes"))
+
+        except (ValueError, TypeError):
+            db.session.rollback()
+            flash(
+                "Dados inválidos ou quantidade insuficiente em estoque.",
+                "error"
+            )
+
+    lista_produtos = Produto.query.filter_by(ativo=True).all()
+
+    historico = (
+        Movimentacao.query
+        .order_by(Movimentacao.data_movimentacao.desc())
+        .all()
+    )
+
+    return render_template(
+        "movimentacoes.html",
+        produtos=lista_produtos,
+        movimentacoes=historico
     )
 
 
