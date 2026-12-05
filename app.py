@@ -27,10 +27,26 @@ app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get(
 
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
+# Configurações de segurança dos cookies de sessão
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["SESSION_COOKIE_SECURE"] = (
+    os.environ.get("SESSION_COOKIE_SECURE", "False").lower() == "true"
+)
+
 db.init_app(app)
 
 with app.app_context():
     db.create_all()
+
+
+# Adiciona cabeçalhos básicos de segurança às respostas
+@app.after_request
+def adicionar_cabecalhos_seguranca(response):
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    return response
 
 
 @app.route("/")
@@ -159,4 +175,6 @@ def alertas():
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(
+        debug=os.environ.get("FLASK_DEBUG", "False").lower() == "true"
+    )
