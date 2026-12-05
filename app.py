@@ -3,8 +3,12 @@ import os
 from decimal import Decimal, InvalidOperation
 
 from flask import (
-    Flask, render_template, request,
-    redirect, url_for, flash
+    Flask,
+    render_template,
+    request,
+    redirect,
+    url_for,
+    flash
 )
 
 from models import db, Produto, Movimentacao
@@ -12,11 +16,13 @@ from models import db, Produto, Movimentacao
 app = Flask(__name__)
 
 app.config["SECRET_KEY"] = os.environ.get(
-    "SECRET_KEY", "chave-temporaria-desenvolvimento"
+    "SECRET_KEY",
+    "chave-temporaria-desenvolvimento"
 )
 
 app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get(
-    "DATABASE_URL", "sqlite:///estoque.db"
+    "DATABASE_URL",
+    "sqlite:///estoque.db"
 )
 
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
@@ -136,6 +142,19 @@ def movimentacoes():
         "movimentacoes.html",
         produtos=lista_produtos,
         movimentacoes=historico
+    )
+
+
+@app.route("/alertas")
+def alertas():
+    produtos_com_estoque_baixo = Produto.query.filter(
+        Produto.ativo.is_(True),
+        Produto.quantidade_atual <= Produto.estoque_minimo
+    ).order_by(Produto.nome).all()
+
+    return render_template(
+        "alertas.html",
+        produtos=produtos_com_estoque_baixo
     )
 
 
