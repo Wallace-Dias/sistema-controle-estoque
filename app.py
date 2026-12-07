@@ -1,4 +1,3 @@
-
 import os
 from decimal import Decimal, InvalidOperation
 
@@ -8,13 +7,16 @@ from flask import (
     request,
     redirect,
     url_for,
-    flash
+    flash,
+    jsonify
 )
 
 from models import db, Produto, Movimentacao
 
 app = Flask(__name__)
 
+# Uma chave aleatória é usada apenas como fallback local seguro. Em produção,
+# a chave fixa deve ser fornecida por SECRET_KEY no ambiente da plataforma.
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY") or os.urandom(32)
 
 app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get(
@@ -31,6 +33,9 @@ app.config["SESSION_COOKIE_SECURE"] = (
     os.environ.get("SESSION_COOKIE_SECURE", "False").lower() == "true"
 )
 
+# Evita que o navegador armazene páginas de formulários em cache.
+app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 0
+
 db.init_app(app)
 
 with app.app_context():
@@ -43,7 +48,30 @@ def adicionar_cabecalhos_seguranca(response):
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+
+    if app.config["SESSION_COOKIE_SECURE"]:
+        response.headers["Strict-Transport-Security"] = (
+            "max-age=31536000; includeSubDomains"
+        )
+
     return response
+
+
+@app.route("/health")
+def health():
+    return jsonify(status="ok", service="Sistema de Controle de Estoque"), 200
+
+
+@app.errorhandler(404)
+def pagina_nao_encontrada(_erro):
+    return "Página não encontrada.", 404
+
+
+@app.errorhandler(500)
+def erro_interno(_erro):
+    app.logger.exception("Erro interno não tratado")
+    db.session.rollback()
+    return "Erro interno do servidor.", 500
 
 
 @app.route("/")

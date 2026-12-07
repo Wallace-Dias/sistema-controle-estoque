@@ -1,4 +1,3 @@
-
 import os
 
 # Utiliza um banco temporário em memória durante os testes.
@@ -208,5 +207,43 @@ def test_rejeita_saida_maior_que_estoque():
         ).first()
 
         assert movimentacao is None
+
+    limpar_ambiente()
+
+
+def test_health_responde_sem_dados_sensiveis():
+    preparar_ambiente()
+
+    cliente = app.test_client()
+    resposta = cliente.get("/health")
+
+    assert resposta.status_code == 200
+    assert resposta.get_json()["status"] == "ok"
+    assert "DATABASE_URL" not in resposta.get_data(as_text=True)
+    assert "SECRET_KEY" not in resposta.get_data(as_text=True)
+
+    limpar_ambiente()
+
+
+def test_cabecalhos_de_seguranca_e_alerta_de_estoque():
+    preparar_ambiente()
+
+    with app.app_context():
+        db.session.add(Produto(
+            nome="Café",
+            categoria="Alimentos",
+            preco=12.00,
+            quantidade_atual=2,
+            estoque_minimo=5
+        ))
+        db.session.commit()
+
+    cliente = app.test_client()
+    resposta = cliente.get("/alertas")
+
+    assert resposta.status_code == 200
+    assert b"Caf\xc3\xa9" in resposta.data
+    assert resposta.headers["X-Content-Type-Options"] == "nosniff"
+    assert resposta.headers["X-Frame-Options"] == "DENY"
 
     limpar_ambiente()
