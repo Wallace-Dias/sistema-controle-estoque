@@ -1,0 +1,111 @@
+.pular-conteudo {
+    position: absolute;
+    left: -9999px;
+    top: 10px;
+    z-index: 2000;
+    background: #ffff00;
+    color: #000;
+    padding: 10px;
+    border: 2px solid #000;
+    text-decoration: none;
+}
+
+.pular-conteudo:focus {
+    left: 10px;
+}
+
+body.alto-contraste {
+    background: #000 !important;
+    color: #fff !important;
+}
+
+.alto-contraste .navbar {
+    background: #000 !important;
+    border-bottom: 2px solid #ffff00;
+}
+
+.alto-contraste .navbar-brand,
+.alto-contraste .nav-link,
+.alto-contraste h1,
+.alto-contraste h2,
+.alto-contraste h3,
+.alto-contraste p,
+.alto-contraste label,
+.alto-contraste th,
+.alto-contraste td,
+.alto-contraste .card-header,
+.alto-contraste .card-body,
+.alto-contraste .text-muted {
+    color: #fff !important;
+}
+
+.alto-contraste .nav-link.active,
+.alto-contraste .navbar-brand {
+    color: #ffff00 !important;
+}
+
+.alto-contraste .card,
+.alto-contraste .card-header,
+.alto-contraste .card-body,
+.alto-contraste .table,
+.alto-contraste .table-striped > tbody > tr > *,
+.alto-contraste .table-bordered > :not(caption) > * > * {
+    background: #000 !important;
+    border-color: #ffff00 !important;
+}
+
+.alto-contraste .table thead th {
+    background: #222 !important;
+    color: #ffff00 !important;
+}
+
+.alto-contraste .btn,
+.alto-contraste .btn-outline-dark,
+.alto-contraste .btn-outline-secondary,
+.alto-contraste .btn-primary {
+    background: #ffff00 !important;
+    color: #000 !important;
+    border: 2px solid #ffff00 !important;
+    font-weight: 700;
+}
+
+.alto-contraste .form-control,
+.alto-contraste .form-select {
+    background: #000 !important;
+    color: #fff !important;
+    border: 2px solid #ffff00 !important;
+}
+
+.alto-contraste .form-control::placeholder {
+    color: #ddd !important;
+}
+
+.alto-contraste .form-select option {
+    background: #000;
+    color: #fff;
+}
+
+.alto-contraste .alert {
+    background: #000 !important;
+    color: #ffff00 !important;
+    border: 2px solid #ffff00 !important;
+}
+
+.alto-contraste .badge {
+    background: #ffff00 !important;
+    color: #000 !important;
+}
+
+.alto-contraste a {
+    color: #ffff00 !important;
+}
+
+.alto-contraste button:focus-visible,
+.alto-contraste a:focus-visible,
+.alto-contraste input:focus-visible,
+.alto-contraste select:focus-visible,
+.alto-contraste textarea:focus-visible,
+.alto-contraste [tabindex]:not([tabindex="-1"]):focus-visible {
+    outline: 3px solid #ffff00 !important;
+    outline-offset: 3px;
+}
