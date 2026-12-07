@@ -28,6 +28,6 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
 
-      - name: Executar testes automatizados
+      - name: Executar testes e calcular cobertura
         run: |
-          python -m pytest -v
+          python -m pytest --cov=app --cov=models --cov-report=term-missing -v
