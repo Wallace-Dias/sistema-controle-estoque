@@ -15,10 +15,7 @@ from models import db, Produto, Movimentacao
 
 app = Flask(__name__)
 
-app.config["SECRET_KEY"] = os.environ.get(
-    "SECRET_KEY",
-    "chave-temporaria-desenvolvimento"
-)
+app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY") or os.urandom(32)
 
 app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get(
     "DATABASE_URL",
